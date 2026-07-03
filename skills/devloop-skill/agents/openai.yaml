@@ -1,0 +1,5 @@
+interface:
+  display_name: "DevLoop Skill"
+  short_description: "Issue 到 PR/MR 的生产开发门禁"
+  default_prompt: "Use $devloop-skill to turn this requirement into a staged issue-to-PR development plan."
+
