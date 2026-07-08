@@ -48,10 +48,12 @@ def main() -> int:
     ]
     payload = {
         "ok": any(item.found for item in statuses if item.name in {"gh", "glab"}) and statuses[0].found,
+        "draft_mode_available": statuses[0].found,
         "tools": [asdict(item) for item in statuses],
         "notes": [
             "GitHub workflows need gh.",
             "GitLab workflows need glab.",
+            "Draft-only workflows only need git and Python.",
             "At least one SCM CLI should be available.",
         ],
     }
@@ -61,4 +63,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

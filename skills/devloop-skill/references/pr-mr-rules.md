@@ -2,30 +2,52 @@
 
 PR/MR 是交付说明，不是事后流水账。
 
-## 创建前
+## 术语
 
-1. 确认当前分支。
-2. 确认目标分支。
-3. 检查未提交改动。
-4. 汇总验证结果。
-5. 草拟 PR/MR 描述。
-6. 用户确认后 push 和创建 PR/MR。
+| 通用概念 | GitHub | GitLab |
+| --- | --- | --- |
+| change request | Pull Request / PR | Merge Request / MR |
+| review request | reviewer | reviewer |
+| assignee | assignee | assignee |
+| CI | GitHub Actions | GitLab Pipeline |
+
+## 创建前确认
+
+1. 当前分支。
+2. 目标分支。
+3. title。
+4. description。
+5. assignee。
+6. reviewer。
+7. 是否 squash。
+8. 是否删除源分支。
+9. 是否使用自动关闭 Issue 的 closing keyword。
+10. 验证结果。
 
 ## 描述结构
 
 ```markdown
-## 背景
-
-## 改动
-
-## 验证
-
-## 风险与回滚
+## 摘要
 
 ## 关联 Issue
 
-Closes #<issue-number>
+## 变更内容
+
+## 校验结果
+
+## 风险和回滚
+
+## 截图或日志
+
+## Agent 反馈
 ```
+
+## 类型化模板
+
+- 功能：使用 `templates/pr-description-feature.md`。
+- Bug 修复：使用 `templates/pr-description-bugfix.md`。
+- 重构：使用 `templates/pr-description-refactor.md`。
+- 类型不明确或项目需要统一格式：使用 `templates/pr-mr-description.md`。
 
 ## 自动关闭 Issue
 

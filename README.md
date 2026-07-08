@@ -1,61 +1,50 @@
 # DevLoop Skill
 
-DevLoop Skill 是一个面向 Codex、Claude Code 等 AI 编程 Agent 的生产级开发工作流 Skill。
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
+[![SCM](https://img.shields.io/badge/SCM-GitHub%20%2F%20GitLab-black.svg)](#scm-配置)
 
-它的目标很简单：把“一句话需求”变成可追踪、可验证、可回滚的 Issue -> Branch -> Implementation -> Validation -> PR/MR 流程。
+DevLoop Skill 是一个面向 AI Coding Agent 的源码交付工作流 Skill（可复用的 Agent 能力包）：把模糊需求拆成 Issue 草稿，再按 Issue -> 设计 -> 修改 -> 验证 -> PR/MR（Pull Request / Merge Request）描述的顺序推进。
 
-## 解决什么问题
+它只覆盖源码交付流程。开源版重点提供需求澄清规则、阶段门禁、交付模板、GitHub/GitLab 只读查询，以及确认后的 Issue 创建脚本。
 
-很多 AI Coding Agent 很容易“一把梭”：需求还没问清，就开始改代码；测试没跑完，就准备提交；PR 描述和验收标准事后再补。DevLoop Skill 把这些生产流程写成 Agent 可执行的门禁。
-
-它尤其适合：
-
-- 需求拆解和 Issue 草稿。
-- GitHub Issue / PR 工作流。
-- GitLab Issue / MR 工作流。
-- 基于 Issue 的分支开发。
-- 提交前验证清单。
-- Review 反馈和 CI 失败修复。
-
-## 核心优势
-
-- **交互式需求拆解**：需求不清时先问 1-3 个关键问题，沉淀成可验收的需求卡。
-- **内置模板**：Issue、实现计划、验证记录、PR/MR 描述都有固定模板，减少临场发挥。
-- **阶段门禁**：Issue、分支、实现、验证、commit、push、PR/MR 分阶段推进，避免 Agent 越权操作。
-- **GitHub / GitLab 双支持**：GitHub 用 `gh`，GitLab 用 `glab`，同一套方法适配两类仓库。
-- **自动关闭 Issue**：PR/MR 描述默认预留 closing keyword，合并后可自动关闭关联 Issue。
-- **确认优先**：任何远程状态变更都必须先让用户确认。
-- **聚焦交付**：只覆盖 SCM 开发流程，不扩展到个人效率或协作分析场景。
-
-## 和常见 Spec-Driven / Issue-Driven 项目的区别
-
-DevLoop Skill 借鉴了 Spec-Driven Development 常见的 Requirements -> Design -> Tasks -> Implementation 思路，但更偏日常工程落地：
-
-- 不要求引入一整套新平台。
-- 不绑定某个 IDE 或 MCP 服务。
-- 不把 Agent 变成完全自动驾驶，而是保留人类确认关口。
-- 更强调 GitLab/GitHub 的真实 Issue、PR/MR、CI 和 Review 链路。
-- 模板和规则都放在 Skill 内，方便直接复制安装。
-
-## 安装
+## 30 秒快速开始
 
 ```bash
-git clone <your-repo-url> devloop-skill
+git clone https://github.com/154381386/devloop-skill.git
+cd devloop-skill
+
+# 检查本机 git / gh / glab 是否可用
+python3 skills/devloop-skill/scripts/devloop_doctor.py
+
+# 安装到 Codex Skill 目录
 mkdir -p ~/.codex/skills
-ln -s "$(pwd)/devloop-skill/skills/devloop-skill" ~/.codex/skills/devloop-skill
+ln -sfn "$(pwd)/skills/devloop-skill" ~/.codex/skills/devloop-skill
 ```
 
-确保本机至少安装其中一个 SCM CLI：
-
-```bash
-gh --version     # GitHub
-glab --version   # GitLab
-```
-
-## 使用示例
+安装后，在 Codex 对话中直接说：
 
 ```text
-用 devloop-skill 帮我把这个需求拆成 GitLab issue：用户希望导出诊断报告。
+用 devloop-skill 帮我把这个需求拆成 Issue 草稿：用户希望导出诊断报告。
+```
+
+如果使用的是其他支持 Agent Skills 的宿主，把 `skills/devloop-skill` 复制或链接到对应的 Skill 目录即可。
+
+## 特性
+
+- 需求澄清门禁：需求不清时先问 1-3 个关键问题，再整理目标、边界、验收标准和风险。
+- Issue 草稿生成：支持模板渲染，也支持确定性脚本生成结构化 Issue。
+- 实现计划模板：把 Issue、当前代码观察、方案设计、修改范围、校验计划和风险拆开写清楚。
+- 验证记录模板：记录命令、工作目录、结果、摘要和后续动作，避免把未运行的检查说成已通过。
+- PR/MR 描述模板：整理变更内容、关联 Issue、校验结果、风险回滚和证据材料。
+- SCM（源码协作平台）适配：通过 `gh` / `glab` 查询 GitHub/GitLab Issue、PR/MR，并在用户确认后创建 Issue。
+- 本地草稿模式：没有安装或登录 `gh` / `glab` 也可以生成需求卡、Issue 草稿、实现计划、验证记录和 PR/MR 描述。
+- 人类确认边界：创建或编辑远程 Issue、分支、commit、push、PR/MR、label、assignee 前，都要求先确认。
+
+## 适合场景
+
+```text
+用 devloop-skill 帮我把这个需求拆成 GitHub issue 草稿：用户希望导出诊断报告。
 ```
 
 ```text
@@ -66,23 +55,193 @@ glab --version   # GitLab
 检查当前改动，按 devloop-skill 的验证规则准备 PR 描述。
 ```
 
+```text
+查一下我当前分配的 Issue 和 PR/MR。
+```
+
+## 安装
+
+### 方式 1：克隆到本地再安装
+
+```bash
+git clone https://github.com/154381386/devloop-skill.git
+cd devloop-skill
+
+mkdir -p ~/.codex/skills
+ln -sfn "$(pwd)/skills/devloop-skill" ~/.codex/skills/devloop-skill
+```
+
+### 方式 2：复制 Skill 目录
+
+```bash
+git clone https://github.com/154381386/devloop-skill.git
+mkdir -p ~/.codex/skills/devloop-skill
+cp -R devloop-skill/skills/devloop-skill/. ~/.codex/skills/devloop-skill/
+```
+
+### 验证安装
+
+```bash
+ls ~/.codex/skills/devloop-skill/SKILL.md
+python3 skills/devloop-skill/scripts/devloop_doctor.py
+```
+
+`devloop_doctor.py` 会检查：
+
+- `git`
+- `gh`，用于 GitHub 工作流
+- `glab`，用于 GitLab 工作流
+
+## 本地草稿模式
+
+没有安装或登录 `gh` / `glab` 也可以先用。此时 DevLoop Skill 只生成本地交付物，不会创建远程 Issue、push 分支或创建 PR/MR。
+
+可用能力：
+
+- 需求访谈
+- 需求卡整理
+- Issue 草稿
+- 实现计划
+- 验证记录
+- PR/MR 描述
+- 可复制的手动操作命令
+
+Issue 草稿示例：
+
+```bash
+python3 skills/devloop-skill/scripts/issue_flow.py draft \
+  --title "导出诊断报告" \
+  --background "用户需要把诊断结论发给其他同事" \
+  --problem "当前报告只能在页面查看" \
+  --target "支持导出 Markdown 或 PDF" \
+  --acceptance "能生成包含结论、证据和操作建议的报告" \
+  --output /tmp/issue.md
+```
+
+也可以直接渲染模板：
+
+```bash
+python3 skills/devloop-skill/scripts/render_template.py \
+  skills/devloop-skill/templates/issue-draft.md \
+  /tmp/issue.md \
+  title="导出诊断报告" \
+  background="用户需要把诊断结论发给其他同事" \
+  problem="当前报告只能在页面查看" \
+  target="支持导出 Markdown 或 PDF" \
+  non_goals="不做报告模板设计器" \
+  compatibility="不影响现有页面查看流程" \
+  acceptance="能生成包含结论、证据和操作建议的报告" \
+  impact="报告生成、前端入口、导出权限" \
+  risk="报告内容可能包含敏感信息，需要脱敏和权限控制" \
+  references="用户反馈、现有诊断报告页面"
+```
+
+## SCM 配置
+
+如果要查询 GitHub/GitLab，或在确认后创建 Issue，先安装并登录对应 CLI：
+
+```bash
+gh auth login      # GitHub
+glab auth login    # GitLab
+```
+
+`issue_flow.py search/create` 和 `scm_query.py` 默认读取 `~/.devloop-skill/config.toml`：
+
+```toml
+[workspace]
+work_dir = "/path/to/workspace"
+repos = ["/path/to/repo"]
+
+[scm]
+provider = "github" # github or gitlab
+host = "github.com"
+default_repo = "owner/repo"
+
+[scm.github]
+cli = "gh"
+
+[scm.gitlab]
+cli = "glab"
+```
+
+常用命令：
+
+```bash
+# 搜索重复 Issue
+python3 skills/devloop-skill/scripts/issue_flow.py search \
+  --query "export report" --repo owner/repo --json
+
+# 创建 Issue 默认 dry-run（预演模式），不会真的写远程
+python3 skills/devloop-skill/scripts/issue_flow.py create \
+  --title "导出诊断报告" \
+  --body-file /tmp/issue.md \
+  --label requirement --label open --label P2
+
+# 用户确认仓库、正文、标签和重复检查后，再真实创建
+python3 skills/devloop-skill/scripts/issue_flow.py create \
+  --title "导出诊断报告" \
+  --body-file /tmp/issue.md \
+  --label requirement --label open --label P2 \
+  --duplicate-search-done --yes
+
+# 只读查询当前 Issue 和 PR/MR
+python3 skills/devloop-skill/scripts/scm_query.py today --json
+```
+
+## 工作原理
+
+DevLoop Skill 的核心不是让 Agent 自动越过流程，而是把交付动作拆成可确认的阶段：
+
+1. `SKILL.md` 负责意图路由和阶段规则。
+2. `references/` 存放需求澄清、阶段门禁、代码工作流、SCM、验证和 PR/MR 规则。
+3. `templates/` 存放 Issue、实现计划、验证记录和 PR/MR 描述模板。
+4. `scripts/` 提供可重复执行的本地脚本，减少 Agent 临场拼命令。
+5. `src/devloop_workflow/scm/` 封装 GitHub/GitLab provider，统一 Issue 和 change request 的只读模型。
+
+默认策略：
+
+- 需求不清先问问题。
+- 写操作默认 dry-run（预演模式）。
+- 远程状态变更必须先确认。
+- 没跑的测试必须说明，不能写成已通过。
+- CLI 不可用时保留本地草稿，不假装远程操作成功。
+
+## 示例效果
+
+下面是一个复杂需求被整理成 Issue 的示例。它展示了 DevLoop Skill 关注的几个重点：背景、问题、目标行为、非目标、兼容性、验收标准、影响范围、风险与回滚。
+
+![完整会话级上下文压缩 Issue 示例](docs/images/session-context-issue-example.jpg)
+
 ## 项目结构
 
 ```text
 devloop-skill/
 ├── README.md
 ├── LICENSE
+├── docs/
+│   └── images/
 ├── skills/
 │   └── devloop-skill/
 │       ├── SKILL.md
+│       ├── agents/
 │       ├── references/
 │       ├── scripts/
+│       ├── src/
 │       └── templates/
-└── tests/
+├── tests/
+└── pyproject.toml
 ```
 
 ## 路线图
 
-- 增强 GitLab MR 模板和 Review 评论处理。
+- 增强 GitLab MR 模板和 Review 反馈整理。
 - 增加更多团队级模板：风险评估、回滚计划、灰度发布检查。
-- 增加轻量测试，确保模板变量和 Skill frontmatter 长期有效。
+- 增加轻量测试，确保模板变量、Skill frontmatter 和脚本入口长期有效。
+
+## License
+
+MIT
+
+## 友情链接
+
+- [LINUX DO](https://linux.do) - 真诚、友善、充满活力的技术社区，本项目认可并推荐。
